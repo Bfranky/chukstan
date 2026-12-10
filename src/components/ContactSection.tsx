@@ -6,6 +6,8 @@ import { FARM_CONTACT, PRODUCT_DIVISIONS } from "@/data/farmData";
 interface ContactSectionProps {
   selectedProduct: string;
   onProductChange: (productId: string) => void;
+  message: string;
+  onMessageChange: (value: string) => void;
   submitted: boolean;
   onSubmittedChange: (submitted: boolean) => void;
 }
@@ -13,12 +15,13 @@ interface ContactSectionProps {
 export default function ContactSection({
   selectedProduct,
   onProductChange,
+  message,
+  onMessageChange,
   submitted,
   onSubmittedChange,
 }: ContactSectionProps) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState("");
 
   const productInterest = selectedProduct || PRODUCT_DIVISIONS[0].id;
 
@@ -112,7 +115,7 @@ export default function ContactSection({
                     onSubmittedChange(false);
                     setName("");
                     setPhone("");
-                    setMessage("");
+                    onMessageChange("");
                   }}
                   className="mt-5 text-xs font-medium text-[#1B4332] underline hover:text-[#133124] cursor-pointer"
                 >
@@ -192,7 +195,7 @@ export default function ContactSection({
                     id="contact-message"
                     rows={4}
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
+                    onChange={(e) => onMessageChange(e.target.value)}
                     placeholder="Tell us the quantity you need (e.g. 50 crates of large eggs, 20 bags of layer mash, 2,000 catfish juveniles) and preferred pickup or delivery location."
                     className="w-full px-3.5 py-2.5 rounded-md border border-[#1B4332]/20 bg-white text-[#1A1A1A] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B4332]"
                   />

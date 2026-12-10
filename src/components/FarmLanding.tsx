@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import AboutAndStats from "@/components/AboutAndStats";
 import ProductsSection from "@/components/ProductsSection";
+import AgrotechHub from "@/components/AgrotechHub";
 import ValueAndOrderSections from "@/components/ValueAndOrderSections";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
@@ -14,15 +15,27 @@ export default function FarmLanding() {
   const [selectedProduct, setSelectedProduct] = useState(
     PRODUCT_DIVISIONS[0].id
   );
+  const [contactMessage, setContactMessage] = useState("");
   const [formSubmitted, setFormSubmitted] = useState(false);
 
-  const handleEnquire = (productId: string) => {
-    setSelectedProduct(productId);
-    setFormSubmitted(false);
+  const scrollToContact = () => {
     const contactEl = document.getElementById("contact");
     if (contactEl) {
       contactEl.scrollIntoView({ behavior: "smooth" });
     }
+  };
+
+  const handleEnquire = (productId: string) => {
+    setSelectedProduct(productId);
+    setFormSubmitted(false);
+    scrollToContact();
+  };
+
+  const handleApplyPlan = (productId: string, summaryMessage: string) => {
+    setSelectedProduct(productId);
+    setContactMessage(summaryMessage);
+    setFormSubmitted(false);
+    scrollToContact();
   };
 
   return (
@@ -32,6 +45,7 @@ export default function FarmLanding() {
         <Hero />
         <AboutAndStats />
         <ProductsSection onEnquire={handleEnquire} />
+        <AgrotechHub onApplyPlan={handleApplyPlan} />
         <ValueAndOrderSections />
         <ContactSection
           selectedProduct={selectedProduct}
@@ -39,6 +53,8 @@ export default function FarmLanding() {
             setSelectedProduct(productId);
             setFormSubmitted(false);
           }}
+          message={contactMessage}
+          onMessageChange={setContactMessage}
           submitted={formSubmitted}
           onSubmittedChange={setFormSubmitted}
         />

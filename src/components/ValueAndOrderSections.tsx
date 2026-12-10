@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import {
   CUSTOMERS_SERVED,
@@ -8,6 +11,32 @@ import {
 } from "@/data/farmData";
 
 export default function ValueAndOrderSections() {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIndex(null);
+      if (e.key === "ArrowRight") {
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev + 1) % GALLERY_ITEMS.length
+        );
+      }
+      if (e.key === "ArrowLeft") {
+        setLightboxIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length
+        );
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [lightboxIndex]);
+
+  const activeItem =
+    lightboxIndex !== null ? GALLERY_ITEMS[lightboxIndex] : null;
+
   return (
     <>
       {/* Why Choose Us - Off-White Background */}
@@ -26,7 +55,7 @@ export default function ValueAndOrderSections() {
             {WHY_CHOOSE_US.map((benefit, index) => (
               <div
                 key={benefit.title}
-                className="bg-white rounded-xl p-6 border border-[#1B4332]/10 shadow-xs"
+                className="bg-white rounded-xl p-6 border border-[#1B4332]/10 shadow-xs hover:shadow-md transition-shadow"
               >
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#1B4332] text-[#F2A900] font-heading font-bold text-sm">
                   0{index + 1}
@@ -76,7 +105,7 @@ export default function ValueAndOrderSections() {
         </div>
       </section>
 
-      {/* Gallery - 6-image 1:1 grid (2 cols mobile, 3 cols desktop) */}
+      {/* Gallery - 6-image 1:1 grid (2 cols mobile, 3 cols desktop) with Lightbox */}
       <section
         id="gallery"
         className="scroll-mt-20 py-14 sm:py-20 bg-[#F7F6F1] border-t border-[#1B4332]/10"
@@ -91,15 +120,18 @@ export default function ValueAndOrderSections() {
             </h2>
             <p className="mt-2 text-sm sm:text-base text-[#1A1A1A]/75">
               Daily egg grading, layer housing, feed milling inputs, and
-              aquaculture ponds at Uratta Road, Aba.
+              aquaculture ponds at Uratta Road, Aba. Tap any photo to inspect.
             </p>
           </div>
 
           <div className="mt-10 grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {GALLERY_ITEMS.map((item) => (
-              <figure
+            {GALLERY_ITEMS.map((item, idx) => (
+              <button
                 key={item.src}
-                className="group relative aspect-square w-full overflow-hidden rounded-xl bg-white shadow-sm"
+                type="button"
+                onClick={() => setLightboxIndex(idx)}
+                aria-label={`View ${item.caption} photo`}
+                className="group relative aspect-square w-full overflow-hidden rounded-xl bg-white shadow-sm text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#F2A900]"
               >
                 <Image
                   src={item.src}
@@ -108,16 +140,103 @@ export default function ValueAndOrderSections() {
                   sizes="(max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#133124]/85 via-[#133124]/45 to-transparent p-3 sm:p-4">
-                  <span className="text-xs sm:text-sm font-medium text-white">
-                    {item.caption}
-                  </span>
-                </figcaption>
-              </figure>
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#133124]/90 via-[#133124]/50 to-transparent p-3 sm:p-4 flex items-end justify-between gap-2">
+                  <div>
+                    <span className="block text-[10px] uppercase tracking-wider font-semibold text-[#F2A900]">
+                      {item.division}
+                    </span>
+                    <span className="text-xs sm:text-sm font-medium text-white">
+                      {item.caption}
+                    </span>
+                  </div>
+                </div>
+              </button>
             ))}
           </div>
         </div>
       </section>
+
+      {/* Gallery Lightbox Modal */}
+      {activeItem && lightboxIndex !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeItem.caption}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#133124]/90 backdrop-blur-sm"
+          onClick={() => setLightboxIndex(null)}
+        >
+          <div
+            className="relative w-full max-w-2xl rounded-2xl overflow-hidden bg-[#0e251b] border border-white/15 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative aspect-square sm:aspect-[4/3] w-full bg-black">
+              <Image
+                src={activeItem.src}
+                alt={activeItem.alt}
+                fill
+                sizes="(max-width: 768px) 100vw, 672px"
+                className="object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(null)}
+                aria-label="Close photo viewer"
+                className="absolute top-3 right-3 h-11 w-11 rounded-full bg-[#133124]/85 text-white flex items-center justify-center hover:bg-[#F2A900] hover:text-[#1A1A1A] transition-colors cursor-pointer"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-5 flex items-center justify-between gap-4 text-white">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#F2A900]">
+                  {activeItem.division}
+                </p>
+                <p className="font-heading text-base sm:text-lg font-bold">
+                  {activeItem.caption}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxIndex(
+                      (lightboxIndex - 1 + GALLERY_ITEMS.length) %
+                        GALLERY_ITEMS.length
+                    )
+                  }
+                  aria-label="Previous photo"
+                  className="min-h-[44px] min-w-[44px] rounded-md border border-white/25 text-white hover:bg-white hover:text-[#133124] transition-colors cursor-pointer flex items-center justify-center"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxIndex((lightboxIndex + 1) % GALLERY_ITEMS.length)
+                  }
+                  aria-label="Next photo"
+                  className="min-h-[44px] min-w-[44px] rounded-md border border-white/25 text-white hover:bg-white hover:text-[#133124] transition-colors cursor-pointer flex items-center justify-center"
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Customers Served */}
       <section
